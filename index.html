@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SA9 STORE — Premium Digital Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070b14;
+    --bg2:#0d1526;
+    --card:rgba(19,26,42,.75);
+    --card-solid:#131a2a;
+    --primary:#4f8cff;
+    --primary2:#7c5cff;
+    --accent:#00e0b8;
+    --text:#eef3ff;
+    --muted:#8b97b8;
+    --danger:#ff4d6d;
+    --success:#22c55e;
+    --warning:#fbbf24;
+    --border:rgba(120,150,220,.18);
+    --radius:18px;
+    --shadow:0 25px 60px rgba(0,0,0,.55);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0;font-family:"Cairo",sans-serif;}
+
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(79,140,255,.25), transparent 60%),
+      radial-gradient(1000px 500px at 110% 10%, rgba(124,92,255,.22), transparent 60%),
+      radial-gradient(800px 600px at 50% 120%, rgba(0,224,184,.12), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    direction:rtl;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .hidden{display:none!important;}
+
+  ::-webkit-scrollbar{width:10px;}
+  ::-webkit-scrollbar-track{background:#0b1120;}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(#4f8cff,#7c5cff);border-radius:10px;}
+
+  /* ============ شاشات الدخول ============ */
+  .auth-wrap{
+    min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;
+  }
+  .auth-container{width:100%;max-width:440px;}
+
+  .brand{text-align:center;margin-bottom:26px;}
+  .brand h1{
+    font-size:2.4rem;font-weight:800;letter-spacing:1px;
+    background:linear-gradient(90deg,#4f8cff,#7c5cff,#00e0b8);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 6px 22px rgba(79,140,255,.45));
+  }
+  .brand p{color:var(--muted);font-size:.92rem;margin-top:6px;}
+
+  .card{
+    background:var(--card);
+    backdrop-filter:blur(22px);
+    -webkit-backdrop-filter:blur(22px);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:32px;
+    box-shadow:var(--shadow);
+    animation:fadeUp .45s cubic-bezier(.2,.8,.2,1);
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;inset:-1px;border-radius:var(--radius);
+    padding:1px;background:linear-gradient(135deg,rgba(79,140,255,.5),transparent 40%,rgba(124,92,255,.4));
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:none;}}
+  .card h2{font-size:1.35rem;margin-bottom:20px;text-align:center;font-weight:700;}
+
+  input,select,textarea{
+    width:100%;padding:14px 16px;margin-bottom:14px;
+    background:rgba(8,13,25,.85);
+    border:1px solid rgba(120,150,220,.22);
+    border-radius:12px;color:var(--text);font-size:.95rem;outline:none;
+    transition:border .2s,box-shadow .2s,background .2s;
+  }
+  input:focus,select:focus,textarea:focus{
+    border-color:var(--primary);
+    box-shadow:0 0 0 4px rgba(79,140,255,.18);
+    background:#0b1222;
+  }
+  input::placeholder,textarea::placeholder{color:#6b7899;}
+  textarea{min-height:100px;resize:vertical;}
+
+  .btn-primary{
+    width:100%;padding:14px;border:none;border-radius:12px;
+    background:linear-gradient(135deg,#4f8cff,#7c5cff);
+    color:#fff;font-size:1rem;font-weight:700;cursor:pointer;
+    transition:transform .15s,box-shadow .25s,filter .2s;
+    box-shadow:0 12px 30px rgba(79,140,255,.35);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(79,140,255,.45);filter:brightness(1.05);}
+  .btn-primary:active{transform:translateY(0);}
+  .btn-primary:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none;}
+
+  .btn-ghost{
+    width:100%;padding:12px;background:rgba(255,255,255,.06);
+    border:1px solid var(--border);border-radius:12px;color:var(--text);
+    cursor:pointer;margin-top:10px;font-weight:600;transition:background .2s;
+  }
+  .btn-ghost:hover{background:rgba(255,255,255,.12);}
+
+  .btn-guest{
+    width:100%;padding:14px;background:transparent;
+    border:1px dashed rgba(0,224,184,.6);border-radius:12px;
+    color:var(--accent);font-size:.95rem;font-weight:700;cursor:pointer;
+    margin-top:12px;transition:all .2s;
+  }
+  .btn-guest:hover{background:rgba(0,224,184,.1);border-style:solid;color:#fff;}
+
+  .link{display:block;text-align:center;margin-top:14px;color:var(--muted);font-size:.88rem;text-decoration:none;transition:color .2s;}
+  .link:hover{color:var(--primary);}
+  .switch{text-align:center;margin-top:18px;font-size:.9rem;color:var(--muted);}
+  .switch a{color:var(--primary);text-decoration:none;font-weight:700;}
+  .hint{color:var(--muted);font-size:.85rem;text-align:center;margin-bottom:14px;line-height:1.7;}
+
+  /* ============ الهيدر ============ */
+  .topbar{
+    background:rgba(13,21,38,.8);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+    padding:14px 26px;
+    display:flex;justify-content:space-between;align-items:center;
+    position:sticky;top:0;z-index:50;
+  }
+  .topbar h1{
+    font-size:1.3rem;font-weight:800;
+    background:linear-gradient(90deg,#4f8cff,#7c5cff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+
+  .balance-pill{
+    background:linear-gradient(135deg,rgba(0,224,184,.18),rgba(0,224,184,.06));
+    color:#5ff5d8;padding:8px 16px;border-radius:999px;
+    font-weight:800;font-size:.9rem;border:1px solid rgba(0,224,184,.35);
+    box-shadow:0 0 22px rgba(0,224,184,.15);
+  }
+  .guest-pill{
+    background:rgba(251,191,36,.12);color:#ffd966;padding:8px 14px;
+    border-radius:999px;font-weight:700;font-size:.85rem;
+    border:1px solid rgba(251,191,36,.35);
+  }
+  .topbar button{
+    background:rgba(255,255,255,.08);color:var(--text);border:1px solid var(--border);
+    padding:9px 16px;border-radius:10px;cursor:pointer;font-size:.85rem;
+    font-weight:600;transition:all .2s;
+  }
+  .topbar button:hover{background:rgba(255,255,255,.16);}
+  .topbar .btn-login-highlight{
+    background:linear-gradient(135deg,#4f8cff,#7c5cff);color:#fff;border:none;
+  }
+  .topbar .btn-login-highlight:hover{filter:brightness(1.1);}
+
+  /* ============ المحتوى ============ */
+  .container{max-width:1200px;margin:0 auto;padding:28px 22px;}
+  .hero{
+    background:
+      linear-gradient(135deg,rgba(79,140,255,.25),rgba(124,92,255,.2)),
+      rgba(19,26,42,.6);
+    border:1px solid var(--border);
+    backdrop-filter:blur(18px);
+    border-radius:24px;padding:48px 32px;text-align:center;margin-bottom:32px;
+    position:relative;overflow:hidden;
+  }
+  .hero::after{
+    content:"";position:absolute;width:420px;height:420px;
+    background:radial-gradient(circle,rgba(79,140,255,.35),transparent 65%);
+    top:-160px;left:-120px;pointer-events:none;
+  }
+  .hero h2{font-size:2rem;margin-bottom:8px;font-weight:800;position:relative;}
+  .hero p{opacity:.85;font-size:1rem;position:relative;}
+  .section-title{font-size:1.25rem;margin-bottom:20px;font-weight:700;}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;}
+
+  .product{
+    background:var(--card);
+    backdrop-filter:blur(16px);
+    border:1px solid var(--border);
+    border-radius:20px;overflow:hidden;
+    transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s;
+    position:relative;
+  }
+  .product:hover{
+    transform:translateY(-8px);
+    border-color:rgba(79,140,255,.55);
+    box-shadow:0 22px 50px rgba(79,140,255,.22);
+  }
+  .product .thumb{
+    height:170px;background:linear-gradient(135deg,#16223c,#0e1626);
+    display:flex;align-items:center;justify-content:center;
+    font-size:2.4rem;color:var(--muted);overflow:hidden;position:relative;
+  }
+  .product .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .5s;}
+  .product:hover .thumb img{transform:scale(1.08);}
+  .product .info{padding:18px;}
+  .product .info h3{font-size:1.05rem;margin-bottom:10px;font-weight:700;}
+  .product .price{
+    font-weight:800;margin-bottom:14px;font-size:1.05rem;
+    background:linear-gradient(90deg,#5ff5d8,#4f8cff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .product .info button{
+    width:100%;padding:12px;border:none;border-radius:11px;
+    background:linear-gradient(135deg,#4f8cff,#7c5cff);
+    color:#fff;cursor:pointer;font-weight:700;font-size:.95rem;
+    transition:transform .15s,filter .2s;
+  }
+  .product .info button:hover{transform:translateY(-2px);filter:brightness(1.08);}
+  .product .info button:disabled{background:#253150;color:#6c7a9c;cursor:not-allowed;transform:none;}
+
+  /* ============ التبويبات (أدمن) ============ */
+  .tabs{display:flex;gap:10px;margin-bottom:26px;flex-wrap:wrap;}
+  .tab{
+    padding:11px 20px;background:rgba(19,26,42,.7);
+    border:1px solid var(--border);border-radius:12px;cursor:pointer;
+    color:var(--muted);font-size:.9rem;font-weight:600;transition:all .2s;
+    backdrop-filter:blur(10px);
+  }
+  .tab:hover{color:#fff;border-color:rgba(79,140,255,.5);}
+  .tab.active{
+    background:linear-gradient(135deg,#4f8cff,#7c5cff);
+    color:#fff;border-color:transparent;
+    box-shadow:0 10px 24px rgba(79,140,255,.35);
+  }
+  .panel{display:none;animation:fadeUp .3s ease;}
+  .panel.active{display:block;}
+
+  .panel-card{
+    background:var(--card);backdrop-filter:blur(16px);
+    border:1px solid var(--border);border-radius:18px;
+    padding:24px;margin-bottom:20px;overflow-x:auto;
+  }
+  .panel-card h3{margin-bottom:16px;font-size:1.1rem;font-weight:700;}
+
+  /* ============ الجداول ============ */
+  table{width:100%;border-collapse:collapse;font-size:.9rem;}
+  th,td{padding:12px 10px;text-align:right;border-bottom:1px solid rgba(120,150,220,.12);}
+  th{color:var(--muted);font-weight:700;white-space:nowrap;font-size:.82rem;text-transform:uppercase;letter-spacing:.5px;}
+  td{vertical-align:middle;}
+  small{color:var(--muted);}
+  tr:hover td{background:rgba(79,140,255,.04);}
+
+  .badge{padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap;}
+  .badge-auto{background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.3);}
+  .badge-manual{background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid rgba(251,191,36,.3);}
+  .badge-out{background:rgba(255,77,109,.15);color:#ff8095;border:1px solid rgba(255,77,109,.3);}
+  .badge-pending{background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid rgba(251,191,36,.3);}
+  .badge-done{background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.3);}
+
+  .mini-btn{
+    padding:7px 12px;border:none;border-radius:8px;cursor:pointer;
+    font-size:.8rem;margin-left:4px;
+    background:rgba(255,255,255,.08);color:var(--text);font-weight:600;
+    transition:background .2s;
+  }
+  .mini-btn:hover{background:rgba(255,255,255,.18);}
+  .mini-danger{background:rgba(255,77,109,.15);color:#ff8095;}
+  .mini-danger:hover{background:rgba(255,77,109,.3);}
+
+  /* ============ النوافذ المنبثقة ============ */
+  .modal-bg{
+    position:fixed;inset:0;background:rgba(5,8,16,.75);
+    backdrop-filter:blur(8px);display:none;
+    align-items:center;justify-content:center;z-index:999;padding:20px;
+  }
+  .modal-bg.show{display:flex;}
+  .modal{
+    background:var(--card-solid);
+    border:1px solid var(--border);border-radius:20px;
+    padding:28px;width:100%;max-width:420px;
+    animation:fadeUp .3s cubic-bezier(.2,.8,.2,1);
+    box-shadow:var(--shadow);
+  }
+  .modal h3{margin-bottom:14px;font-size:1.15rem;}
+  .modal p{color:var(--muted);font-size:.88rem;line-height:1.9;margin-bottom:14px;}
+  .modal strong{color:var(--accent);}
+
+  /* ============ رفع الصورة ============ */
+  .upload-box{
+    border:2px dashed rgba(79,140,255,.4);
+    border-radius:14px;padding:26px;text-align:center;cursor:pointer;
+    color:var(--muted);margin-bottom:14px;transition:all .2s;
+    background:rgba(8,13,25,.6);font-weight:600;
+  }
+  .upload-box:hover{border-color:var(--primary);color:#fff;background:rgba(79,140,255,.08);}
+  .upload-preview{
+    width:100%;max-height:180px;object-fit:contain;border-radius:12px;
+    margin-bottom:14px;display:none;background:#0d1424;border:1px solid var(--border);
+  }
+
+  /* ============ التوست ============ */
+  .toast{
+    position:fixed;bottom:28px;left:50%;
+    transform:translateX(-50%) translateY(24px);
+    background:rgba(20,28,48,.95);backdrop-filter:blur(16px);
+    padding:14px 24px;border-radius:14px;color:var(--text);
+    opacity:0;pointer-events:none;transition:all .35s cubic-bezier(.2,.8,.2,1);
+    border:1px solid var(--border);z-index:9999;max-width:90%;text-align:center;
+    font-weight:600;box-shadow:0 12px 30px rgba(0,0,0,.5);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast.error{border-color:rgba(255,77,109,.6);color:#ffb3c0;background:rgba(60,14,25,.95);}
+  .toast.success{border-color:rgba(34,197,94,.6);color:#a6f0bd;background:rgba(12,40,24,.95);}
+
+  .empty{color:var(--muted);text-align:center;padding:40px 20px;font-size:.95rem;}
+
+  /* ============ شاشة التحميل ============ */
+  #loading-screen{
+    position:fixed;inset:0;background:var(--bg);z-index:99999;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  }
+  .spinner{
+    width:48px;height:48px;border-radius:50%;
+    border:4px solid rgba(79,140,255,.2);
+    border-top-color:var(--primary);
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  #loading-screen p{color:var(--muted);font-size:.9rem;}
+
+  @media(max-width:600px){
+    .topbar{padding:12px 14px;}
+    .topbar h1{font-size:1.05rem;}
+    .container{padding:18px 14px;}
+    .hero{padding:32px 18px;}
+    .hero h2{font-size:1.4rem;}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;}
+    .card{padding:24px 20px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- شاشة التحميل -->
+<div id="loading-screen">
+  <div class="spinner"></div>
+  <p>جاري تحميل المتجر...</p>
+</div>
+
+<!-- =====================================================
+     شاشة الدخول / التسجيل / نسيت كلمة المرور
+     ===================================================== -->
+<div class="auth-wrap hidden" id="auth-screen">
+  <div class="auth-container">
+    <div class="brand">
+      <h1>SA9 STORE</h1>
+      <p>شرائح · بطاقات · خدمات رقمية</p>
+    </div>
+
+    <!-- تسجيل الدخول -->
+    <div class="card" id="login-view">
+      <h2>تسجيل الدخول</h2>
+      <form id="login-form">
+        <input type="email" id="login-email" placeholder="البريد الإلكتروني" required />
+        <input type="password" id="login-password" placeholder="كلمة المرور" required />
+        <button type="submit" class="btn-primary">دخول</button>
+      </form>
+      <button class="btn-guest" id="guest-login">الدخول كضيف 👤</button>
+      <a href="#" class="link" id="go-forgot">نسيت كلمة المرور؟</a>
+      <p class="switch">ما عندك حساب؟ <a href="#" id="go-register">أنشئ حساب</a></p>
+    </div>
+
+    <!-- إنشاء حساب -->
+    <div class="card hidden" id="register-view">
+      <h2>إنشاء حساب جديد</h2>
+      <form id="register-form">
+        <input type="text" id="reg-name" placeholder="الاسم الكامل" required />
+        <input type="email" id="reg-email" placeholder="البريد الإلكتروني" required />
+        <input type="password" id="reg-password" placeholder="كلمة المرور (6+ أحرف)" required />
+        <input type="password" id="reg-confirm" placeholder="تأكيد كلمة المرور" required />
+        <button type="submit" class="btn-primary">إنشاء الحساب</button>
+      </form>
+      <p class="switch">عندك حساب؟ <a href="#" id="go-login">سجّل دخول</a></p>
+    </div>
+
+    <!-- نسيت كلمة المرور -->
+    <div class="card hidden" id="forgot-view">
+      <h2>استعادة كلمة المرور</h2>
+      <p class="hint">أدخل بريدك وسننشئ لك كود تحقق.</p>
+      <form id="forgot-form">
+        <input type="email" id="forgot-email" placeholder="بريدك الإلكتروني" required />
+        <button type="submit" class="btn-primary">إرسال رمز التحقق</button>
+      </form>
+      <p class="switch"><a href="#" id="back-to-login">رجوع لتسجيل الدخول</a></p>
+    </div>
+
+    <!-- تعيين كلمة مرور جديدة -->
+    <div class="card hidden" id="reset-view">
+      <h2>تعيين كلمة مرور جديدة</h2>
+      <p class="hint" id="reset-hint"></p>
+      <form id="reset-form">
+        <input type="text" id="reset-code" placeholder="رمز التحقق (6 أرقام)" maxlength="6" required />
+        <input type="password" id="reset-password" placeholder="كلمة المرور الجديدة" required />
+        <button type="submit" class="btn-primary">تغيير كلمة المرور</button>
+      </form>
+      <p class="switch"><a href="#" id="reset-back">رجوع</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- =====================================================
+     واجهة المتجر (العميل / الضيف)
+     ===================================================== -->
+<div id="shop-screen" class="hidden">
+  <div class="topbar">
+    <h1>SA9 STORE</h1>
+    <div class="topbar-right" id="shop-topbar-right"></div>
+  </div>
+  <div class="container">
+    <div class="hero">
+      <h2>أهلاً فيك <span id="shop-user">👋</span></h2>
+      <p>شرائح · بطاقات · اشتراكات رقمية</p>
+    </div>
+    <h2 class="section-title">المنتجات</h2>
+    <div class="grid" id="shop-products"></div>
+  </div>
+
+  <div class="modal-bg" id="balance-modal">
+    <div class="modal">
+      <h3>إضافة رصيد</h3>
+      <p>
+        الحد الأدنى <strong>1 LTC</strong>.<br>
+        أرسل المبلغ إلى التلقرام <strong>@K_NN_P</strong><br>
+        ثم أكّد الطلب هنا، وسيتم إضافة الرصيد من الإدارة.
+      </p>
+      <input type="number" id="balance-amount" placeholder="المبلغ (LTC)" min="1" step="0.01" />
+      <button class="btn-primary" id="balance-confirm">تأكيد</button>
+      <button class="btn-ghost" id="balance-close">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- =====================================================
+     لوحة التحكم (الأدمن)
+     ===================================================== -->
+<div id="admin-screen" class="hidden">
+  <div class="topbar">
+    <h1>SA9 STORE — لوحة التحكم</h1>
+    <div class="topbar-right">
+      <button id="admin-logout">خروج</button>
+    </div>
+  </div>
+  <div class="container">
+    <div class="tabs">
+      <div class="tab active" data-tab="products">المنتجات</div>
+      <div class="tab" data-tab="add">إضافة منتج</div>
+      <div class="tab" data-tab="balance">الرصيد</div>
+      <div class="tab" data-tab="orders">الطلبات</div>
+      <div class="tab" data-tab="logs">السجل</div>
+      <div class="tab" data-tab="customers">العملاء</div>
+    </div>
+
+    <div class="panel active" id="panel-products">
+      <div class="panel-card">
+        <h3>المنتجات الحالية</h3>
+        <table id="admin-products-table">
+          <thead>
+            <tr>
+              <th>الصورة</th><th>الاسم</th><th>السعر</th><th>الكمية</th>
+              <th>التسليم</th><th>الحالة</th><th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-add">
+      <div class="panel-card">
+        <h3>إضافة منتج جديد</h3>
+        <input id="p-name" placeholder="اسم المنتج" />
+        <input id="p-price" type="number" placeholder="السعر (LTC)" step="0.01" />
+        <input id="p-qty" type="number" placeholder="الكمية" />
+        <div class="upload-box" id="upload-box">📷 اضغط لرفع صورة المنتج من جهازك</div>
+        <input type="file" id="p-image-file" accept="image/*" style="display:none;" />
+        <img id="p-image-preview" class="upload-preview" alt="معاينة الصورة" />
+        <select id="p-delivery">
+          <option value="auto">تسليم تلقائي (أكواد جاهزة)</option>
+          <option value="manual">تسليم يدوي (منك أنت)</option>
+        </select>
+        <textarea id="p-codes" placeholder="إذا تلقائي: كل كود في سطر مستقل"></textarea>
+        <button class="btn-primary" id="add-product-btn">إضافة المنتج</button>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-balance">
+      <div class="panel-card">
+        <h3>إضافة رصيد لعميل</h3>
+        <input id="b-email" type="email" placeholder="إيميل العميل" />
+        <input id="b-amount" type="number" placeholder="المبلغ (LTC)" min="1" step="0.01" />
+        <button class="btn-primary" id="add-balance-btn">إضافة الرصيد</button>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-orders">
+      <div class="panel-card">
+        <h3>الطلبات</h3>
+        <table id="admin-orders-table">
+          <thead>
+            <tr>
+              <th>العميل</th><th>المنتج</th><th>السعر</th>
+              <th>التسليم</th><th>الحالة</th><th>التاريخ</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-logs">
+      <div class="panel-card">
+        <h3>سجل العمليات</h3>
+        <table id="admin-logs-table">
+          <thead>
+            <tr><th>العملية</th><th>التفاصيل</th><th>المستخدم</th><th>التاريخ</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-customers">
+      <div class="panel-card">
+        <h3>العملاء المسجلين</h3>
+        <table id="admin-customers-table">
+          <thead>
+            <tr><th>الاسم</th><th>الإيميل</th><th>الرصيد</th><th>الدور</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة عرض الكود بعد الشراء -->
+<div class="modal-bg" id="code-modal">
+  <div class="modal">
+    <h3>✅ تم الشراء بنجاح</h3>
+    <p>هذا الكود الخاص بك:</p>
+    <div id="code-display" style="background:#0b1222;border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;font-weight:800;letter-spacing:1px;margin-bottom:16px;word-break:break-all;color:#5ff5d8;"></div>
+    <button class="btn-primary" id="code-close">تم</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- Firebase SDK (compat) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* ============================================================
+   SA9 STORE — المنطق الكامل مع Firebase Firestore
+   ============================================================ */
+
+const $ = id => document.getElementById(id);
+
+/* ================= إعدادات ================= */
+const OWNER_EMAIL = "yknztiktok@gmail.com";
+const OWNER_PASS  = "alkilani";
+const TG_HANDLE   = "@K_NN_P";
+const CURRENCY    = "LTC";
+
+/* ================= Firebase Config =================
+   ⚠️ ضع إعدادات مشروعك هنا (Firebase Console → Project Settings)
+*/
+const firebaseConfig = {
+  apiKey:            "YOUR_API_KEY",
+  authDomain:        "YOUR_PROJECT.firebaseapp.com",
+  projectId:         "YOUR_PROJECT_ID",
+  storageBucket:     "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId:             "YOUR_APP_ID"
+};
+
+/* ================= تهيئة Firebase ================= */
+let db = null;
+let firebaseReady = false;
+
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  firebaseReady = true;
+  console.log("✅ Firebase جاهز");
+} catch (e) {
+  console.warn("⚠️ Firebase غير مهيأ — سيعمل محلياً فقط:", e);
+}
+
+/* ================= Toast ================= */
+let toastTimer;
+function toast(msg,type=""){
+  const el=$("toast");
+  el.textContent=msg;
+  el.className="toast show "+type;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>{el.className="toast";},3000);
+}
+
+/* ============================================================
+   البيانات (Firestore + Cache محلي)
+   ============================================================ */
+const State = {
+  user: null,
+  isGuest: false,
+  products: [],
+  users: [],
+  orders: [],
+  logs: []
+};
+
+/* ================= جلب المنتجات للجميع (بدون تسجيل) ================= */
+async function loadProducts(){
+  if(firebaseReady){
+    try{
+      const snap = await db.collection("products").orderBy("createdAt","desc").get();
+      State.products = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+    }catch(e){
+      console.error("خطأ في جلب المنتجات:", e);
+      State.products = [];
+    }
+  } else {
+    State.products = [];
+  }
+}
+
+/* ================= مستمع مباشر لتحديث المنتجات ================= */
+function listenProducts(callback){
+  if(!firebaseReady){ callback(); return; }
+  db.collection("products").orderBy("createdAt","desc")
+    .onSnapshot(snap=>{
+      State.products = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+      callback();
+    }, err=>{
+      console.error("listen products:", err);
+    });
+}
+
+/* ================= المستخدمون ================= */
+async function loadUsers(){
+  if(!firebaseReady) return;
+  try{
+    const snap = await db.collection("users").get();
+    State.users = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+  }catch(e){ console.error(e); }
+}
+
+async function findUserByEmail(email){
+  if(!firebaseReady) return null;
+  try{
+    const snap = await db.collection("users")
+      .where("email","==",email.toLowerCase().trim()).limit(1).get();
+    if(snap.empty) return null;
+    const d = snap.docs[0];
+    return { id:d.id, ...d.data() };
+  }catch(e){ console.error(e); return null; }
+}
+
+async function createUser(user){
+  if(!firebaseReady) throw new Error("Firebase غير مهيأ");
+  const ref = await db.collection("users").add({
+    ...user,
+    email: user.email.toLowerCase().trim(),
+    createdAt: Date.now()
+  });
+  return { id: ref.id, ...user };
+}
+
+async function updateUserDoc(id, data){
+  if(!firebaseReady) return;
+  await db.collection("users").doc(id).update(data);
+}
+
+/* ================= السجل ================= */
+async function addLog(action, details=""){
+  if(!firebaseReady) return;
+  try{
+    await db.collection("logs").add({
+      action, details,
+      user: State.user ? State.user.email : "زائر",
+      at: Date.now()
+    });
+  }catch(e){ console.error(e); }
+}
+
+/* ================= الأونر التلقائي ================= */
+async function ensureOwner(){
+  if(!firebaseReady) return;
+  const owner = await findUserByEmail(OWNER_EMAIL);
+  if(!owner){
+    await createUser({
+      name: "Owner",
+      email: OWNER_EMAIL,
+      password: OWNER_PASS,
+      verified: true,
+      role: "admin",
+      balance: 0
+    });
+    console.log("✅ تم إنشاء حساب الأونر");
+  }
+}
+
+/* ============================================================
+   شاشات
+   ============================================================ */
+function showAuthView(viewId){
+  ["login-view","register-view","forgot-view","reset-view"].forEach(v=>{
+    $(v).classList.toggle("hidden",v!==viewId);
+  });
+}
+
+function showScreen(screenId){
+  $("auth-screen").classList.toggle("hidden",screenId!=="auth");
+  $("shop-screen").classList.toggle("hidden",screenId!=="shop");
+  $("admin-screen").classList.toggle("hidden",screenId!=="admin");
+}
+
+$("go-register").onclick = e=>{e.preventDefault();showAuthView("register-view");};
+$("go-login").onclick    = e=>{e.preventDefault();showAuthView("login-view");};
+$("go-forgot").onclick   = e=>{e.preventDefault();showAuthView("forgot-view");};
+$("back-to-login").onclick = e=>{e.preventDefault();showAuthView("login-view");};
+$("reset-back").onclick  = e=>{e.preventDefault();showAuthView("login-view");};
+
+/* ================= دخول كضيف ================= */
+$("guest-login").onclick = ()=>{
+  State.isGuest = true;
+  State.user = null;
+  localStorage.setItem("sa9_guest","1");
+  localStorage.removeItem("sa9_user_email");
+  showScreen("shop");
+  renderShop();
+};
+
+/* ================= إنشاء حساب ================= */
+$("register-form").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const name=$("reg-name").value.trim();
+  const email=$("reg-email").value.trim().toLowerCase();
+  const password=$("reg-password").value;
+  const confirm=$("reg-confirm").value;
+
+  if(name.length<3) return toast("الاسم قصير جداً","error");
+  if(!/^\S+@\S+\.\S+$/.test(email)) return toast("البريد الإلكتروني غير صحيح","error");
+  if(password.length<6) return toast("كلمة المرور 6 أحرف على الأقل","error");
+  if(password!==confirm) return toast("كلمتا المرور غير متطابقتين","error");
+
+  try{
+    const exists = await findUserByEmail(email);
+    if(exists) return toast("هذا البريد مسجّل مسبقاً","error");
+
+    const user = await createUser({
+      name, email, password,
+      verified: true,
+      role: email===OWNER_EMAIL ? "admin" : "customer",
+      balance: 0
+    });
+
+    State.user = user;
+    State.isGuest = false;
+    localStorage.setItem("sa9_user_email", email);
+    localStorage.removeItem("sa9_guest");
+    await addLog("تسجيل حساب", email);
+
+    toast("تم إنشاء الحساب ✅","success");
+    setTimeout(()=>routeAfterLogin(user), 500);
+  }catch(err){
+    console.error(err);
+    toast("حدث خطأ أثناء إنشاء الحساب","error");
+  }
+});
+
+/* ================= تسجيل الدخول ================= */
+$("login-form").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const email=$("login-email").value.trim().toLowerCase();
+  const password=$("login-password").value;
+
+  try{
+    const user = await findUserByEmail(email);
+    if(!user) return toast("لا يوجد حساب بهذا البريد","error");
+    if(user.password !== password) return toast("كلمة المرور غير صحيحة","error");
+
+    State.user = user;
+    State.isGuest = false;
+    localStorage.setItem("sa9_user_email", email);
+    localStorage.removeItem("sa9_guest");
+    await addLog("تسجيل دخول", email);
+
+    toast("تم تسجيل الدخول ✅","success");
+    setTimeout(()=>routeAfterLogin(user), 400);
+  }catch(err){
+    console.error(err);
+    toast("حدث خطأ في تسجيل الدخول","error");
+  }
+});
+
+function routeAfterLogin(user){
+  if(user.email === OWNER_EMAIL){
+    showScreen("admin");
+    renderAdmin();
+  } else {
+    showScreen("shop");
+    renderShop();
+  }
+}
+
+/* ================= خروج ================= */
+$("admin-logout").onclick = ()=>{
+  State.user = null;
+  State.isGuest = false;
+  localStorage.removeItem("sa9_user_email");
+  localStorage.removeItem("sa9_guest");
+  showScreen("auth");
+  showAuthView("login-view");
+};
+
+/* ============================================================
+   واجهة المتجر (العميل / الضيف)
+   ============================================================ */
+function renderShop(){
+  const user = State.user;
+  const guest = !user;
+
+  const topbarRight = $("shop-topbar-right");
+
+  if(guest){
+    $("shop-user").textContent = "زائر 👤";
+    topbarRight.innerHTML = `
+      <span class="guest-pill">وضع الضيف</span>
+      <button class="btn-login-highlight" id="guest-login-btn">تسجيل الدخول</button>
+    `;
+    $("guest-login-btn").onclick = ()=>{
+      State.isGuest = false;
+      localStorage.removeItem("sa9_guest");
+      showScreen("auth");
+      showAuthView("login-view");
+    };
+  } else {
+    $("shop-user").textContent = user.name;
+    topbarRight.innerHTML = `
+      <span class="balance-pill">${(user.balance||0).toFixed(2)} ${CURRENCY}</span>
+      <button id="shop-add-balance">إضافة رصيد</button>
+      <button id="shop-logout">خروج</button>
+    `;
+    $("shop-add-balance").onclick = ()=> $("balance-modal").classList.add("show");
+    $("shop-logout").onclick = ()=>{
+      State.user = null;
+      localStorage.removeItem("sa9_user_email");
+      showScreen("auth");
+      showAuthView("login-view");
+    };
+  }
+
+  const products = State.products;
+  const container = $("shop-products");
+
+  if(!products.length){
+    container.innerHTML = `<div class="empty" style="grid-column:1/-1;">لا توجد منتجات حالياً</div>`;
+    return;
+  }
+
+  container.innerHTML = products.map(p=>{
+    const soldOut = p.outOfStock || (p.quantity||0)<=0;
+    return `
+      <div class="product">
+        <div class="thumb">${p.image?`<img src="${p.image}" alt="${p.name}" />`:"📦"}</div>
+        <div class="info">
+          <h3>${p.name}</h3>
+          <div class="price">${p.price} ${CURRENCY}</div>
+          <button ${soldOut?"disabled":""} onclick="buyProduct('${p.id}')">
+            ${soldOut?"نفذت الكمية":"شراء"}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* ================= شراء منتج ================= */
+window.buyProduct = async function(id){
+  const user = State.user;
+
+  if(!user){
+    toast("سجّل حساب أو ادخل كعضو عشان تشتري 👤","error");
+    setTimeout(()=>{ showScreen("auth"); showAuthView("login-view"); }, 1200);
+    return;
+  }
+
+  const product = State.products.find(p=>p.id===id);
+  if(!product || (product.quantity||0)<=0 || product.outOfStock) return;
+
+  if((user.balance||0) < product.price){
+    return toast("الرصيد غير كافٍ — أضف رصيداً أولاً","error");
+  }
+
+  try{
+    // خصم الرصيد
+    const newBalance = (user.balance||0) - product.price;
+    await updateUserDoc(user.id, { balance: newBalance });
+    user.balance = newBalance;
+
+    // إنقاص الكمية
+    const newQty = (product.quantity||0) - 1;
+    const productUpdate = {
+      quantity: newQty,
+      outOfStock: newQty<=0
+    };
+
+    let deliveredCode = null;
+    if(product.delivery==="auto" && product.codes && product.codes.length){
+      deliveredCode = product.codes[0];
+      productUpdate.codes = product.codes.slice(1);
+    }
+
+    await db.collection("products").doc(id).update(productUpdate);
+
+    // تسجيل الطلب
+    await db.collection("orders").add({
+      userEmail: user.email,
+      userName: user.name,
+      productId: product.id,
+      productName: product.name,
+      price: product.price,
+      delivery: product.delivery,
+      status: deliveredCode ? "delivered" : "pending",
+      code: deliveredCode,
+      createdAt: Date.now()
+    });
+
+    await addLog("شراء", `${product.name} بواسطة ${user.email}`);
+
+    renderShop();
+
+    if(deliveredCode){
+      $("code-display").textContent = deliveredCode;
+      $("code-modal").classList.add("show");
+    } else {
+      toast("تم الشراء — سيتم التوصيل يدوياً من الإدارة","success");
+    }
+  }catch(err){
+    console.error(err);
+    toast("حدث خطأ أثناء الشراء","error");
+  }
+};
+
+$("code-close").onclick = ()=> $("code-modal").classList.remove("show");
+
+/* ================= إضافة الرصيد (العميل) ================= */
+$("balance-close").onclick = ()=> $("balance-modal").classList.remove("show");
+
+$("balance-confirm").onclick = async ()=>{
+  if(!State.user){
+    toast("سجّل حساب أولاً لإضافة رصيد","error");
+    $("balance-modal").classList.remove("show");
+    showScreen("auth");
+    showAuthView("login-view");
+    return;
+  }
+
+  const amount=Number($("balance-amount").value);
+  if(!amount || amount<1) return toast("الحد الأدنى 1 LTC","error");
+
+  await addLog("طلب إضافة رصيد", `${amount} ${CURRENCY} — ${State.user.email}`);
+  toast(`أرسل ${amount} ${CURRENCY} إلى ${TG_HANDLE} في التلقرام`,"success");
+  $("balance-amount").value="";
+  $("balance-modal").classList.remove("show");
+};
+
+/* ============================================================
+   لوحة التحكم (الأدمن)
+   ============================================================ */
+function renderAdmin(){
+  if(!State.user || State.user.email !== OWNER_EMAIL){ showScreen("auth"); return; }
+  renderAdminProducts();
+  renderAdminOrders();
+  renderAdminLogs();
+  renderAdminCustomers();
+}
+
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.onclick = ()=>{
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+    $("panel-"+tab.dataset.tab).classList.add("active");
+  };
+});
+
+/* ---------- المنتجات ---------- */
+function renderAdminProducts(){
+  const products = State.products;
+  const tbody = $("admin-products-table").querySelector("tbody");
+
+  if(!products.length){
+    tbody.innerHTML = `<tr><td colspan="7" class="empty">لا توجد منتجات</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = products.map(p=>`
+    <tr>
+      <td>${p.image?`<img src="${p.image}" style="width:54px;height:54px;object-fit:cover;border-radius:10px;" />`:"📦"}</td>
+      <td>${p.name}</td>
+      <td>${p.price} ${CURRENCY}</td>
+      <td>${p.quantity}</td>
+      <td><span class="badge ${p.delivery==="auto"?"badge-auto":"badge-manual"}">
+        ${p.delivery==="auto"?"تلقائي":"يدوي"}</span></td>
+      <td>${p.outOfStock?'<span class="badge badge-out">نفذت الكمية</span>':"متوفر"}</td>
+      <td>
+        <button class="mini-btn" onclick="toggleStock('${p.id}')">
+          ${p.outOfStock?"إعادة التوفر":"نفذت الكمية"}
+        </button>
+        <button class="mini-btn mini-danger" onclick="deleteProduct('${p.id}')">حذف</button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+window.toggleStock = async function(id){
+  const p = State.products.find(x=>x.id===id);
+  if(!p) return;
+  await db.collection("products").doc(id).update({ outOfStock: !p.outOfStock });
+  await addLog("تحديث مخزون", `${p.name} → ${!p.outOfStock?"نفذت":"متوفر"}`);
+  toast("تم تحديث حالة المنتج","success");
+};
+
+window.deleteProduct = async function(id){
+  const p = State.products.find(x=>x.id===id);
+  if(!p) return;
+  if(!confirm(`تأكيد حذف "${p.name}"؟`)) return;
+  await db.collection("products").doc(id).delete();
+  await addLog("حذف منتج", p.name);
+  toast("تم حذف المنتج","success");
+};
+
+/* ---------- رفع الصورة ---------- */
+let uploadedImageData = "";
+$("upload-box").onclick = ()=> $("p-image-file").click();
+$("p-image-file").addEventListener("change", e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  if(file.size > 2*1024*1024){
+    toast("الصورة كبيرة جداً (الحد 2MB)","error");
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    uploadedImageData = ev.target.result;
+    const preview = $("p-image-preview");
+    preview.src = uploadedImageData;
+    preview.style.display = "block";
+    $("upload-box").textContent = "✅ تم رفع الصورة — اضغط للتغيير";
+  };
+  reader.readAsDataURL(file);
+});
+
+/* ---------- إضافة منتج ---------- */
+$("add-product-btn").onclick = async ()=>{
+  const name = $("p-name").value.trim();
+  const price = Number($("p-price").value);
+  const quantity = Number($("p-qty").value);
+  const delivery = $("p-delivery").value;
+  const codesRaw = $("p-codes").value.trim();
+  const codes = delivery==="auto" ? codesRaw.split("\n").map(c=>c.trim()).filter(Boolean) : [];
+
+  if(!name) return toast("اكتب اسم المنتج","error");
+  if(!price || price<=0) return toast("اكتب سعراً صحيحاً","error");
+  if(delivery==="auto" && !codes.length) return toast("أضف كوداً واحداً على الأقل","error");
+
+  try{
+    await db.collection("products").add({
+      name, price,
+      image: uploadedImageData,
+      quantity: quantity||0,
+      delivery,
+      codes,
+      outOfStock: (quantity||0)<=0,
+      createdAt: Date.now()
+    });
+    await addLog("إضافة منتج", name);
+
+    $("p-name").value="";
+    $("p-price").value="";
+    $("p-qty").value="";
+    $("p-codes").value="";
+    $("p-image-file").value="";
+    $("p-image-preview").style.display="none";
+    $("p-image-preview").src="";
+    $("upload-box").textContent="📷 اضغط لرفع صورة المنتج من جهازك";
+    uploadedImageData="";
+
+    toast("تمت إضافة المنتج ✅","success");
+  }catch(err){
+    console.error(err);
+    toast("حدث خطأ أثناء إضافة المنتج","error");
+  }
+};
+
+/* ---------- إضافة رصيد ---------- */
+$("add-balance-btn").onclick = async ()=>{
+  const email = $("b-email").value.trim().toLowerCase();
+  const amount = Number($("b-amount").value);
+
+  if(!email) return toast("اكتب إيميل العميل","error");
+  if(!amount || amount<1) return toast("المبلغ يجب أن يكون 1 فأكثر","error");
+
+  try{
+    const user = await findUserByEmail(email);
+    if(!user) return toast("لا يوجد عميل بهذا الإيميل","error");
+
+    const newBalance = (user.balance||0) + amount;
+    await updateUserDoc(user.id, { balance: newBalance });
+    await addLog("إضافة رصيد", `+${amount} ${CURRENCY} إلى ${email}`);
+
+    $("b-email").value="";
+    $("b-amount").value="";
+
+    toast(`تمت إضافة ${amount} ${CURRENCY} لـ ${user.name} ✅`,"success");
+  }catch(err){
+    console.error(err);
+    toast("حدث خطأ","error");
+  }
+};
+
+/* ---------- الطلبات ---------- */
+async function renderAdminOrders(){
+  const tbody = $("admin-orders-table").querySelector("tbody");
+  try{
+    const snap = await db.collection("orders").orderBy("createdAt","desc").limit(100).get();
+    const orders = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    if(!orders.length){
+      tbody.innerHTML = `<tr><td colspan="6" class="empty">لا توجد طلبات</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = orders.map(o=>`
+      <tr>
+        <td>${o.userName}<br><small>${o.userEmail}</small></td>
+        <td>${o.productName}</td>
+        <td>${o.price} ${CURRENCY}</td>
+        <td><span class="badge ${o.delivery==="auto"?"badge-auto":"badge-manual"}">
+          ${o.delivery==="auto"?"تلقائي":"يدوي"}</span></td>
+        <td>
+          <span class="badge ${o.status==="pending"?"badge-pending":"badge-done"}">
+            ${o.status==="pending"?"قيد الانتظار":"تم التسليم"}
+          </span>
+        </td>
+        <td>${new Date(o.createdAt).toLocaleString("ar-SA")}</td>
+      </tr>
+    `).join("");
+  }catch(e){
+    console.error(e);
+    tbody.innerHTML = `<tr><td colspan="6" class="empty">تعذر جلب الطلبات</td></tr>`;
+  }
+}
+
+/* ---------- السجل ---------- */
+async function renderAdminLogs(){
+  const tbody = $("admin-logs-table").querySelector("tbody");
+  try{
+    const snap = await db.collection("logs").orderBy("at","desc").limit(100).get();
+    const logs = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    if(!logs.length){
+      tbody.innerHTML = `<tr><td colspan="4" class="empty">لا يوجد سجل</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = logs.map(l=>`
+      <tr>
+        <td>${l.action}</td>
+        <td>${l.details||""}</td>
+        <td>${l.user}</td>
+        <td>${new Date(l.at).toLocaleString("ar-SA")}</td>
+      </tr>
+    `).join("");
+  }catch(e){
+    console.error(e);
+    tbody.innerHTML = `<tr><td colspan="4" class="empty">تعذر جلب السجل</td></tr>`;
+  }
+}
+
+/* ---------- العملاء ---------- */
+async function renderAdminCustomers(){
+  const tbody = $("admin-customers-table").querySelector("tbody");
+  try{
+    const snap = await db.collection("users").get();
+    const users = snap.docs.map(d=>({id:d.id, ...d.data()})).filter(u=>u.email!==OWNER_EMAIL);
+    if(!users.length){
+      tbody.innerHTML = `<tr><td colspan="4" class="empty">لا يوجد عملاء</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = users.map(u=>`
+      <tr>
+        <td>${u.name}</td>
+        <td>${u.email}</td>
+        <td>${(u.balance||0).toFixed(2)} ${CURRENCY}</td>
+        <td>${u.role==="admin"?"أدمن":"عميل"}</td>
+      </tr>
+    `).join("");
+  }catch(e){
+    console.error(e);
+    tbody.innerHTML = `<tr><td colspan="4" class="empty">تعذر جلب العملاء</td></tr>`;
+  }
+}
+
+/* ============================================================
+   بدء التشغيل
+   ============================================================ */
+async function init(){
+  // إخفاء شاشة التحميل بعد تجهيز كل شيء
+  await ensureOwner();
+  await loadProducts();
+
+  // مستمع مباشر لتحديث المنتجات للجميع
+  listenProducts(()=>{
+    if(!$("shop-screen").classList.contains("hidden")) renderShop();
+    if(!$("admin-screen").classList.contains("hidden")) renderAdminProducts();
+  });
+
+  // استرجاع الجلسة
+  const savedEmail = localStorage.getItem("sa9_user_email");
+  const isGuestSaved = localStorage.getItem("sa9_guest") === "1";
+
+  if(savedEmail){
+    const user = await findUserByEmail(savedEmail);
+    if(user){
+      State.user = user;
+      routeAfterLogin(user);
+    } else {
+      showScreen("auth");
+      showAuthView("login-view");
+    }
+  } else if(isGuestSaved){
+    State.isGuest = true;
+    showScreen("shop");
+    renderShop();
+  } else {
+    showScreen("auth");
+    showAuthView("login-view");
+  }
+
+  $("loading-screen").classList.add("hidden");
+}
+
+init();
+</script>
+</body>
+</html>
