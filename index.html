@@ -412,8 +412,8 @@
         ثم أكّد الطلب هنا، وسيتم إضافة الرصيد من الإدارة.
       </p>
       <input type="number" id="balance-amount" placeholder="المبلغ (LTC)" min="1" step="0.01" />
-      <button class="btn-primary" id="balance-confirm">تأكيد</button>
-      <button class="btn-ghost" id="balance-close">إغلاق</button>
+      <button class="btn-primary" id="balance-confirm" type="button">تأكيد</button>
+      <button class="btn-ghost" id="balance-close" type="button">إغلاق</button>
     </div>
   </div>
 </div>
@@ -534,7 +534,7 @@
 
 <script>
 /* ============================================================
-   SA9 STORE — المنطق الكامل (مع إصلاح إضافة المنتج)
+   SA9 STORE — الكود الكامل مع Timeout على الحفظ
    ============================================================ */
 
 const $ = id => document.getElementById(id);
@@ -572,7 +572,7 @@ function toast(msg,type=""){
   el.textContent=msg;
   el.className="toast show "+type;
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>{el.className="toast";},3500);
+  toastTimer=setTimeout(()=>{el.className="toast";},4000);
 }
 
 const State = { user:null, isGuest:false, products:[] };
@@ -580,7 +580,7 @@ const State = { user:null, isGuest:false, products:[] };
 function withTimeout(promise, ms, label="العملية"){
   return Promise.race([
     promise,
-    new Promise((_, rej)=> setTimeout(()=>rej(new Error(label+" timeout")), ms))
+    new Promise((_, rej)=> setTimeout(()=>rej(new Error(label+" انتهى الوقت")), ms))
   ]);
 }
 
@@ -963,7 +963,7 @@ $("p-image-file").addEventListener("change", e=>{
   reader.readAsDataURL(file);
 });
 
-/* ================= إضافة المنتج (مصلحة) ================= */
+/* ================= إضافة المنتج مع Timeout ================= */
 $("add-product-btn").onclick = async ()=>{
   const btn = $("add-product-btn");
   const name = $("p-name").value.trim();
@@ -1000,7 +1000,11 @@ $("add-product-btn").onclick = async ()=>{
 
     console.log("📦 إرسال المنتج:", productData);
 
-    const ref = await db.collection("products").add(productData);
+    const ref = await withTimeout(
+      db.collection("products").add(productData),
+      5000,
+      "حفظ المنتج"
+    );
     console.log("✅ تم الحفظ، ID:", ref.id);
 
     await addLog("إضافة منتج", name);
