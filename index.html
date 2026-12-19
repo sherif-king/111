@@ -464,7 +464,7 @@
           <option value="manual">تسليم يدوي (منك أنت)</option>
         </select>
         <textarea id="p-codes" placeholder="إذا تلقائي: كل كود في سطر مستقل"></textarea>
-        <button class="btn-primary" id="add-product-btn">إضافة المنتج</button>
+        <button class="btn-primary" id="add-product-btn" type="button">إضافة المنتج</button>
       </div>
     </div>
 
@@ -473,7 +473,7 @@
         <h3>إضافة رصيد لعميل</h3>
         <input id="b-email" type="email" placeholder="إيميل العميل" />
         <input id="b-amount" type="number" placeholder="المبلغ (LTC)" min="1" step="0.01" />
-        <button class="btn-primary" id="add-balance-btn">إضافة الرصيد</button>
+        <button class="btn-primary" id="add-balance-btn" type="button">إضافة الرصيد</button>
       </div>
     </div>
 
@@ -523,7 +523,7 @@
     <h3>✅ تم الشراء بنجاح</h3>
     <p>هذا الكود الخاص بك:</p>
     <div id="code-display" style="background:#0b1222;border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;font-weight:800;letter-spacing:1px;margin-bottom:16px;word-break:break-all;color:#5ff5d8;"></div>
-    <button class="btn-primary" id="code-close">تم</button>
+    <button class="btn-primary" id="code-close" type="button">تم</button>
   </div>
 </div>
 
@@ -534,7 +534,7 @@
 
 <script>
 /* ============================================================
-   SA9 STORE — المنطق الكامل
+   SA9 STORE — المنطق الكامل (مع إصلاح إضافة المنتج)
    ============================================================ */
 
 const $ = id => document.getElementById(id);
@@ -572,7 +572,7 @@ function toast(msg,type=""){
   el.textContent=msg;
   el.className="toast show "+type;
   clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>{el.className="toast";},3000);
+  toastTimer=setTimeout(()=>{el.className="toast";},3500);
 }
 
 const State = { user:null, isGuest:false, products:[] };
@@ -963,27 +963,46 @@ $("p-image-file").addEventListener("change", e=>{
   reader.readAsDataURL(file);
 });
 
+/* ================= إضافة المنتج (مصلحة) ================= */
 $("add-product-btn").onclick = async ()=>{
+  const btn = $("add-product-btn");
   const name = $("p-name").value.trim();
   const price = Number($("p-price").value);
   const quantity = Number($("p-qty").value);
   const delivery = $("p-delivery").value;
   const codesRaw = $("p-codes").value.trim();
-  const codes = delivery==="auto" ? codesRaw.split("\n").map(c=>c.trim()).filter(Boolean) : [];
+  const codes = delivery==="auto"
+    ? codesRaw.split("\n").map(c=>c.trim()).filter(Boolean)
+    : [];
 
-  if(!name) return toast("اكتب اسم المنتج","error");
-  if(!price || price<=0) return toast("اكتب سعراً صحيحاً","error");
-  if(delivery==="auto" && !codes.length) return toast("أضف كوداً واحداً","error");
+  if(!name) return toast("❌ اكتب اسم المنتج أولاً","error");
+  if(!price || price<=0) return toast("❌ اكتب سعر صحيح أكبر من 0","error");
+  if(delivery==="auto" && !codes.length)
+    return toast("❌ أضف كوداً واحداً على الأقل","error");
+
+  btn.disabled = true;
+  const oldText = btn.textContent;
+  btn.textContent = "جاري الحفظ...";
 
   try{
-    await db.collection("products").add({
-      name, price,
-      image:uploadedImageData,
-      quantity:quantity||0,
-      delivery, codes,
-      outOfStock:(quantity||0)<=0,
-      createdAt:Date.now()
-    });
+    if(!firebaseReady) throw new Error("Firebase غير جاهز");
+
+    const productData = {
+      name,
+      price,
+      image: uploadedImageData || "",
+      quantity: quantity || 0,
+      delivery,
+      codes,
+      outOfStock: (quantity || 0) <= 0,
+      createdAt: Date.now()
+    };
+
+    console.log("📦 إرسال المنتج:", productData);
+
+    const ref = await db.collection("products").add(productData);
+    console.log("✅ تم الحفظ، ID:", ref.id);
+
     await addLog("إضافة منتج", name);
 
     $("p-name").value="";
@@ -996,10 +1015,13 @@ $("add-product-btn").onclick = async ()=>{
     $("upload-box").textContent="📷 اضغط لرفع صورة المنتج من جهازك";
     uploadedImageData="";
 
-    toast("تمت إضافة المنتج ✅","success");
+    toast("✅ تمت إضافة المنتج بنجاح","success");
   }catch(err){
-    console.error(err);
-    toast("حدث خطأ أثناء إضافة المنتج","error");
+    console.error("❌ خطأ إضافة المنتج:", err);
+    toast("❌ فشل الحفظ: " + (err.message || err.code || "خطأ غير معروف"),"error");
+  }finally{
+    btn.disabled = false;
+    btn.textContent = oldText;
   }
 };
 
@@ -1078,7 +1100,6 @@ async function renderAdminCustomers(){
 
 /* ================= init سريع ================= */
 async function init(){
-  // تجهيز البيانات بالخلفية مع Timeout سريع (2.5 ثانية)
   try{
     await Promise.race([
       (async ()=>{
