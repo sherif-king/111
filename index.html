@@ -313,8 +313,8 @@
     animation:spin 1s linear infinite;
   }
   @keyframes spin{to{transform:rotate(360deg);}}
-  #loading-screen p{color:var(--muted);font-size:.9rem;}
-  #loading-screen small{color:#6b7899;font-size:.75rem;}
+  #loading-screen p{color:var(--muted);font-size:.95rem;}
+  #loading-screen small{color:#6b7899;font-size:.78rem;}
 
   @media(max-width:600px){
     .topbar{padding:12px 14px;}
@@ -331,8 +331,8 @@
 
 <div id="loading-screen">
   <div class="spinner"></div>
-  <p id="loading-text">جاري تحميل المتجر...</p>
-  <small id="loading-sub">تجهيز الاتصال...</small>
+  <p>جاري تجهيز المتجر...</p>
+  <small>يرجى الانتظار</small>
 </div>
 
 <div class="auth-wrap hidden" id="auth-screen">
@@ -534,7 +534,7 @@
 
 <script>
 /* ============================================================
-   SA9 STORE — نسخة محصّنة مع Timeout
+   SA9 STORE — المنطق الكامل
    ============================================================ */
 
 const $ = id => document.getElementById(id);
@@ -557,13 +557,13 @@ let db = null;
 let firebaseReady = false;
 
 try {
-  if(typeof firebase === "undefined") throw new Error("Firebase SDK لم يتم تحميله");
+  if(typeof firebase === "undefined") throw new Error("SDK not loaded");
   firebase.initializeApp(firebaseConfig);
   db = firebase.firestore();
   firebaseReady = true;
-  console.log("✅ Firebase جاهز");
-} catch (e) {
-  console.error("⚠️ Firebase غير مهيأ:", e);
+  console.log("✅ Firebase ready");
+} catch(e){
+  console.error("Firebase error:", e);
 }
 
 let toastTimer;
@@ -577,27 +577,22 @@ function toast(msg,type=""){
 
 const State = { user:null, isGuest:false, products:[] };
 
-/* ================= Timeout Helper ================= */
 function withTimeout(promise, ms, label="العملية"){
   return Promise.race([
     promise,
-    new Promise((_, rej)=> setTimeout(()=>rej(new Error(label+" استغرقت وقتاً طويلاً")), ms))
+    new Promise((_, rej)=> setTimeout(()=>rej(new Error(label+" timeout")), ms))
   ]);
 }
 
-/* ================= عمليات Firestore محمية ================= */
 async function loadProducts(){
   if(!firebaseReady){ State.products = []; return; }
   try{
     const snap = await withTimeout(
       db.collection("products").orderBy("createdAt","desc").get(),
-      4000, "جلب المنتجات"
+      3000, "loadProducts"
     );
     State.products = snap.docs.map(d=>({ id:d.id, ...d.data() }));
-  }catch(e){
-    console.error("loadProducts:", e);
-    State.products = [];
-  }
+  }catch(e){ console.error(e); State.products = []; }
 }
 
 function listenProducts(callback){
@@ -607,10 +602,7 @@ function listenProducts(callback){
       .onSnapshot(snap=>{
         State.products = snap.docs.map(d=>({ id:d.id, ...d.data() }));
         callback();
-      }, err=>{
-        console.error("listenProducts:", err);
-        callback();
-      });
+      }, err=>{ console.error(err); callback(); });
   }catch(e){ console.error(e); callback(); }
 }
 
@@ -619,30 +611,30 @@ async function findUserByEmail(email){
   try{
     const snap = await withTimeout(
       db.collection("users").where("email","==",email.toLowerCase().trim()).limit(1).get(),
-      4000, "جلب المستخدم"
+      3000, "findUser"
     );
     if(snap.empty) return null;
     const d = snap.docs[0];
     return { id:d.id, ...d.data() };
-  }catch(e){ console.error("findUserByEmail:", e); return null; }
+  }catch(e){ console.error(e); return null; }
 }
 
 async function createUser(user){
-  if(!firebaseReady) throw new Error("Firebase غير مهيأ");
+  if(!firebaseReady) throw new Error("Firebase not ready");
   const ref = await withTimeout(
     db.collection("users").add({
       ...user,
       email: user.email.toLowerCase().trim(),
       createdAt: Date.now()
     }),
-    5000, "إنشاء المستخدم"
+    4000, "createUser"
   );
   return { id: ref.id, ...user };
 }
 
 async function updateUserDoc(id, data){
   if(!firebaseReady) return;
-  await withTimeout(db.collection("users").doc(id).update(data), 4000, "تحديث المستخدم");
+  await withTimeout(db.collection("users").doc(id).update(data), 3000, "updateUser");
 }
 
 async function addLog(action, details=""){
@@ -654,9 +646,9 @@ async function addLog(action, details=""){
         user: State.user ? State.user.email : "زائر",
         at: Date.now()
       }),
-      3000, "إضافة السجل"
+      2500, "addLog"
     );
-  }catch(e){ console.error("addLog:", e); }
+  }catch(e){ console.error(e); }
 }
 
 async function ensureOwner(){
@@ -672,12 +664,11 @@ async function ensureOwner(){
         role:"admin",
         balance:0
       });
-      console.log("✅ تم إنشاء حساب الأونر");
-    }catch(e){ console.error("ensureOwner:", e); }
+      console.log("✅ Owner created");
+    }catch(e){ console.error(e); }
   }
 }
 
-/* ================= التنقل ================= */
 function showAuthView(viewId){
   ["login-view","register-view","forgot-view","reset-view"].forEach(v=>{
     $(v).classList.toggle("hidden",v!==viewId);
@@ -702,7 +693,6 @@ $("guest-login").onclick = ()=>{
   showScreen("shop"); renderShop();
 };
 
-/* ================= إنشاء حساب ================= */
 $("register-form").addEventListener("submit", async e=>{
   e.preventDefault();
   const name=$("reg-name").value.trim();
@@ -737,7 +727,6 @@ $("register-form").addEventListener("submit", async e=>{
   }
 });
 
-/* ================= تسجيل الدخول ================= */
 $("login-form").addEventListener("submit", async e=>{
   e.preventDefault();
   const email=$("login-email").value.trim().toLowerCase();
@@ -775,7 +764,6 @@ $("admin-logout").onclick = ()=>{
   showScreen("auth"); showAuthView("login-view");
 };
 
-/* ================= واجهة المتجر ================= */
 function renderShop(){
   const user = State.user;
   const guest = !user;
@@ -898,7 +886,6 @@ $("balance-confirm").onclick = async ()=>{
   $("balance-modal").classList.remove("show");
 };
 
-/* ================= لوحة الأدمن ================= */
 function renderAdmin(){
   if(!State.user || State.user.email !== OWNER_EMAIL){ showScreen("auth"); return; }
   renderAdminProducts();
@@ -1039,7 +1026,7 @@ $("add-balance-btn").onclick = async ()=>{
 async function renderAdminOrders(){
   const tbody = $("admin-orders-table").querySelector("tbody");
   try{
-    const snap = await withTimeout(db.collection("orders").orderBy("createdAt","desc").limit(100).get(), 4000, "جلب الطلبات");
+    const snap = await withTimeout(db.collection("orders").orderBy("createdAt","desc").limit(100).get(), 3000, "orders");
     const orders = snap.docs.map(d=>({id:d.id, ...d.data()}));
     if(!orders.length){ tbody.innerHTML = `<tr><td colspan="6" class="empty">لا توجد طلبات</td></tr>`; return; }
     tbody.innerHTML = orders.map(o=>`
@@ -1058,7 +1045,7 @@ async function renderAdminOrders(){
 async function renderAdminLogs(){
   const tbody = $("admin-logs-table").querySelector("tbody");
   try{
-    const snap = await withTimeout(db.collection("logs").orderBy("at","desc").limit(100).get(), 4000, "جلب السجل");
+    const snap = await withTimeout(db.collection("logs").orderBy("at","desc").limit(100).get(), 3000, "logs");
     const logs = snap.docs.map(d=>({id:d.id, ...d.data()}));
     if(!logs.length){ tbody.innerHTML = `<tr><td colspan="4" class="empty">لا يوجد سجل</td></tr>`; return; }
     tbody.innerHTML = logs.map(l=>`
@@ -1075,7 +1062,7 @@ async function renderAdminLogs(){
 async function renderAdminCustomers(){
   const tbody = $("admin-customers-table").querySelector("tbody");
   try{
-    const snap = await withTimeout(db.collection("users").get(), 4000, "جلب العملاء");
+    const snap = await withTimeout(db.collection("users").get(), 3000, "customers");
     const users = snap.docs.map(d=>({id:d.id, ...d.data()})).filter(u=>u.email!==OWNER_EMAIL);
     if(!users.length){ tbody.innerHTML = `<tr><td colspan="4" class="empty">لا يوجد عملاء</td></tr>`; return; }
     tbody.innerHTML = users.map(u=>`
@@ -1089,27 +1076,21 @@ async function renderAdminCustomers(){
   }catch(e){ console.error(e); tbody.innerHTML = `<tr><td colspan="4" class="empty">تعذر جلب العملاء</td></tr>`; }
 }
 
-/* ================= بدء التشغيل مع Timeout ================= */
+/* ================= init سريع ================= */
 async function init(){
-  $("loading-text").textContent = "جاري الاتصال بـ Firebase...";
-  $("loading-sub").textContent  = "قد يستغرق بضع ثوانٍ";
-
-  // تحديث أثناء التحميل
-  setTimeout(()=>{ if(!$("loading-screen").classList.contains("hidden")) $("loading-sub").textContent = "Firebase يأخذ وقتاً أطول من المتوقع..."; }, 2000);
-
+  // تجهيز البيانات بالخلفية مع Timeout سريع (2.5 ثانية)
   try{
     await Promise.race([
       (async ()=>{
         await ensureOwner();
         await loadProducts();
       })(),
-      new Promise((_, rej)=> setTimeout(()=>rej(new Error("Timeout 4s")), 4500))
+      new Promise((_, rej)=> setTimeout(()=>rej(new Error("timeout")), 2500))
     ]);
   }catch(e){
-    console.warn("تعذر الاتصال بـ Firebase بالوقت المحدد — نكمل بدونها:", e);
+    console.warn("Init timeout — نكمل:", e.message);
   }
 
-  // استرجاع الجلسة
   const savedEmail = localStorage.getItem("sa9_user_email");
   const isGuestSaved = localStorage.getItem("sa9_guest") === "1";
 
@@ -1128,19 +1109,13 @@ async function init(){
     showScreen("auth"); showAuthView("login-view");
   }
 
-  // مستمع مباشر
   listenProducts(()=>{
     if(!$("shop-screen").classList.contains("hidden")) renderShop();
     if(!$("admin-screen").classList.contains("hidden")) renderAdminProducts();
   });
 
-  // إخفاء شاشة التحميل أخيراً
   $("loading-screen").classList.add("hidden");
 }
-
-window.addEventListener("error", e=>{
-  console.error("Global error:", e.error || e.message);
-});
 
 init();
 </script>
