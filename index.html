@@ -40,12 +40,10 @@
   }
 
   .hidden{display:none!important;}
-
   ::-webkit-scrollbar{width:10px;}
   ::-webkit-scrollbar-track{background:#0b1120;}
   ::-webkit-scrollbar-thumb{background:linear-gradient(#4f8cff,#7c5cff);border-radius:10px;}
 
-  /* ============ شاشات الدخول ============ */
   .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
   .auth-container{width:100%;max-width:440px;}
 
@@ -126,7 +124,6 @@
   .switch a{color:var(--primary);text-decoration:none;font-weight:700;}
   .hint{color:var(--muted);font-size:.85rem;text-align:center;margin-bottom:14px;line-height:1.7;}
 
-  /* ============ الهيدر ============ */
   .topbar{
     background:rgba(13,21,38,.8);
     backdrop-filter:blur(20px);
@@ -160,12 +157,9 @@
     font-weight:600;transition:all .2s;
   }
   .topbar button:hover{background:rgba(255,255,255,.16);}
-  .topbar .btn-login-highlight{
-    background:linear-gradient(135deg,#4f8cff,#7c5cff);color:#fff;border:none;
-  }
+  .topbar .btn-login-highlight{background:linear-gradient(135deg,#4f8cff,#7c5cff);color:#fff;border:none;}
   .topbar .btn-login-highlight:hover{filter:brightness(1.1);}
 
-  /* ============ المحتوى ============ */
   .container{max-width:1200px;margin:0 auto;padding:28px 22px;}
   .hero{
     background:linear-gradient(135deg,rgba(79,140,255,.25),rgba(124,92,255,.2)),rgba(19,26,42,.6);
@@ -193,11 +187,7 @@
     transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s;
     position:relative;
   }
-  .product:hover{
-    transform:translateY(-8px);
-    border-color:rgba(79,140,255,.55);
-    box-shadow:0 22px 50px rgba(79,140,255,.22);
-  }
+  .product:hover{transform:translateY(-8px);border-color:rgba(79,140,255,.55);box-shadow:0 22px 50px rgba(79,140,255,.22);}
   .product .thumb{
     height:170px;background:linear-gradient(135deg,#16223c,#0e1626);
     display:flex;align-items:center;justify-content:center;
@@ -221,7 +211,6 @@
   .product .info button:hover{transform:translateY(-2px);filter:brightness(1.08);}
   .product .info button:disabled{background:#253150;color:#6c7a9c;cursor:not-allowed;transform:none;}
 
-  /* ============ التبويبات ============ */
   .tabs{display:flex;gap:10px;margin-bottom:26px;flex-wrap:wrap;}
   .tab{
     padding:11px 20px;background:rgba(19,26,42,.7);
@@ -245,7 +234,6 @@
   }
   .panel-card h3{margin-bottom:16px;font-size:1.1rem;font-weight:700;}
 
-  /* ============ الجداول ============ */
   table{width:100%;border-collapse:collapse;font-size:.9rem;}
   th,td{padding:12px 10px;text-align:right;border-bottom:1px solid rgba(120,150,220,.12);}
   th{color:var(--muted);font-weight:700;white-space:nowrap;font-size:.82rem;}
@@ -270,7 +258,6 @@
   .mini-danger{background:rgba(255,77,109,.15);color:#ff8095;}
   .mini-danger:hover{background:rgba(255,77,109,.3);}
 
-  /* ============ النوافذ ============ */
   .modal-bg{
     position:fixed;inset:0;background:rgba(5,8,16,.75);
     backdrop-filter:blur(8px);display:none;
@@ -327,6 +314,7 @@
   }
   @keyframes spin{to{transform:rotate(360deg);}}
   #loading-screen p{color:var(--muted);font-size:.9rem;}
+  #loading-screen small{color:#6b7899;font-size:.75rem;}
 
   @media(max-width:600px){
     .topbar{padding:12px 14px;}
@@ -343,10 +331,10 @@
 
 <div id="loading-screen">
   <div class="spinner"></div>
-  <p>جاري تحميل المتجر...</p>
+  <p id="loading-text">جاري تحميل المتجر...</p>
+  <small id="loading-sub">تجهيز الاتصال...</small>
 </div>
 
-<!-- شاشة الدخول -->
 <div class="auth-wrap hidden" id="auth-screen">
   <div class="auth-container">
     <div class="brand">
@@ -401,7 +389,6 @@
   </div>
 </div>
 
-<!-- واجهة المتجر -->
 <div id="shop-screen" class="hidden">
   <div class="topbar">
     <h1>SA9 STORE</h1>
@@ -431,7 +418,6 @@
   </div>
 </div>
 
-<!-- لوحة التحكم -->
 <div id="admin-screen" class="hidden">
   <div class="topbar">
     <h1>SA9 STORE — لوحة التحكم</h1>
@@ -548,7 +534,7 @@
 
 <script>
 /* ============================================================
-   SA9 STORE — المنطق الكامل مع Firebase Firestore
+   SA9 STORE — نسخة محصّنة مع Timeout
    ============================================================ */
 
 const $ = id => document.getElementById(id);
@@ -571,12 +557,13 @@ let db = null;
 let firebaseReady = false;
 
 try {
+  if(typeof firebase === "undefined") throw new Error("Firebase SDK لم يتم تحميله");
   firebase.initializeApp(firebaseConfig);
   db = firebase.firestore();
   firebaseReady = true;
   console.log("✅ Firebase جاهز");
 } catch (e) {
-  console.warn("⚠️ Firebase غير مهيأ:", e);
+  console.error("⚠️ Firebase غير مهيأ:", e);
 }
 
 let toastTimer;
@@ -588,91 +575,114 @@ function toast(msg,type=""){
   toastTimer=setTimeout(()=>{el.className="toast";},3000);
 }
 
-const State = {
-  user: null,
-  isGuest: false,
-  products: [],
-  users: [],
-  orders: [],
-  logs: []
-};
+const State = { user:null, isGuest:false, products:[] };
 
+/* ================= Timeout Helper ================= */
+function withTimeout(promise, ms, label="العملية"){
+  return Promise.race([
+    promise,
+    new Promise((_, rej)=> setTimeout(()=>rej(new Error(label+" استغرقت وقتاً طويلاً")), ms))
+  ]);
+}
+
+/* ================= عمليات Firestore محمية ================= */
 async function loadProducts(){
   if(!firebaseReady){ State.products = []; return; }
   try{
-    const snap = await db.collection("products").orderBy("createdAt","desc").get();
+    const snap = await withTimeout(
+      db.collection("products").orderBy("createdAt","desc").get(),
+      4000, "جلب المنتجات"
+    );
     State.products = snap.docs.map(d=>({ id:d.id, ...d.data() }));
-  }catch(e){ console.error("loadProducts:", e); State.products = []; }
+  }catch(e){
+    console.error("loadProducts:", e);
+    State.products = [];
+  }
 }
 
 function listenProducts(callback){
   if(!firebaseReady){ callback(); return; }
-  db.collection("products").orderBy("createdAt","desc")
-    .onSnapshot(snap=>{
-      State.products = snap.docs.map(d=>({ id:d.id, ...d.data() }));
-      callback();
-    }, err=>console.error("listenProducts:", err));
+  try{
+    db.collection("products").orderBy("createdAt","desc")
+      .onSnapshot(snap=>{
+        State.products = snap.docs.map(d=>({ id:d.id, ...d.data() }));
+        callback();
+      }, err=>{
+        console.error("listenProducts:", err);
+        callback();
+      });
+  }catch(e){ console.error(e); callback(); }
 }
 
 async function findUserByEmail(email){
   if(!firebaseReady) return null;
   try{
-    const snap = await db.collection("users")
-      .where("email","==",email.toLowerCase().trim()).limit(1).get();
+    const snap = await withTimeout(
+      db.collection("users").where("email","==",email.toLowerCase().trim()).limit(1).get(),
+      4000, "جلب المستخدم"
+    );
     if(snap.empty) return null;
     const d = snap.docs[0];
     return { id:d.id, ...d.data() };
-  }catch(e){ console.error(e); return null; }
+  }catch(e){ console.error("findUserByEmail:", e); return null; }
 }
 
 async function createUser(user){
   if(!firebaseReady) throw new Error("Firebase غير مهيأ");
-  const ref = await db.collection("users").add({
-    ...user,
-    email: user.email.toLowerCase().trim(),
-    createdAt: Date.now()
-  });
+  const ref = await withTimeout(
+    db.collection("users").add({
+      ...user,
+      email: user.email.toLowerCase().trim(),
+      createdAt: Date.now()
+    }),
+    5000, "إنشاء المستخدم"
+  );
   return { id: ref.id, ...user };
 }
 
 async function updateUserDoc(id, data){
   if(!firebaseReady) return;
-  await db.collection("users").doc(id).update(data);
+  await withTimeout(db.collection("users").doc(id).update(data), 4000, "تحديث المستخدم");
 }
 
 async function addLog(action, details=""){
   if(!firebaseReady) return;
   try{
-    await db.collection("logs").add({
-      action, details,
-      user: State.user ? State.user.email : "زائر",
-      at: Date.now()
-    });
-  }catch(e){ console.error(e); }
+    await withTimeout(
+      db.collection("logs").add({
+        action, details,
+        user: State.user ? State.user.email : "زائر",
+        at: Date.now()
+      }),
+      3000, "إضافة السجل"
+    );
+  }catch(e){ console.error("addLog:", e); }
 }
 
 async function ensureOwner(){
   if(!firebaseReady) return;
   const owner = await findUserByEmail(OWNER_EMAIL);
   if(!owner){
-    await createUser({
-      name: "Owner",
-      email: OWNER_EMAIL,
-      password: OWNER_PASS,
-      verified: true,
-      role: "admin",
-      balance: 0
-    });
-    console.log("✅ تم إنشاء حساب الأونر");
+    try{
+      await createUser({
+        name:"Owner",
+        email:OWNER_EMAIL,
+        password:OWNER_PASS,
+        verified:true,
+        role:"admin",
+        balance:0
+      });
+      console.log("✅ تم إنشاء حساب الأونر");
+    }catch(e){ console.error("ensureOwner:", e); }
   }
 }
 
+/* ================= التنقل ================= */
 function showAuthView(viewId){
   ["login-view","register-view","forgot-view","reset-view"].forEach(v=>{
     $(v).classList.toggle("hidden",v!==viewId);
   });
 }
-
 function showScreen(screenId){
   $("auth-screen").classList.toggle("hidden",screenId!=="auth");
   $("shop-screen").classList.toggle("hidden",screenId!=="shop");
@@ -686,14 +696,13 @@ $("back-to-login").onclick = e=>{e.preventDefault();showAuthView("login-view");}
 $("reset-back").onclick  = e=>{e.preventDefault();showAuthView("login-view");};
 
 $("guest-login").onclick = ()=>{
-  State.isGuest = true;
-  State.user = null;
+  State.isGuest = true; State.user = null;
   localStorage.setItem("sa9_guest","1");
   localStorage.removeItem("sa9_user_email");
-  showScreen("shop");
-  renderShop();
+  showScreen("shop"); renderShop();
 };
 
+/* ================= إنشاء حساب ================= */
 $("register-form").addEventListener("submit", async e=>{
   e.preventDefault();
   const name=$("reg-name").value.trim();
@@ -702,7 +711,7 @@ $("register-form").addEventListener("submit", async e=>{
   const confirm=$("reg-confirm").value;
 
   if(name.length<3) return toast("الاسم قصير جداً","error");
-  if(!/^\S+@\S+\.\S+$/.test(email)) return toast("البريد الإلكتروني غير صحيح","error");
+  if(!/^\S+@\S+\.\S+$/.test(email)) return toast("البريد غير صحيح","error");
   if(password.length<6) return toast("كلمة المرور 6 أحرف على الأقل","error");
   if(password!==confirm) return toast("كلمتا المرور غير متطابقتين","error");
 
@@ -712,17 +721,14 @@ $("register-form").addEventListener("submit", async e=>{
 
     const user = await createUser({
       name, email, password,
-      verified: true,
+      verified:true,
       role: email===OWNER_EMAIL ? "admin" : "customer",
-      balance: 0
+      balance:0
     });
-
-    State.user = user;
-    State.isGuest = false;
+    State.user = user; State.isGuest = false;
     localStorage.setItem("sa9_user_email", email);
     localStorage.removeItem("sa9_guest");
     await addLog("تسجيل حساب", email);
-
     toast("تم إنشاء الحساب ✅","success");
     setTimeout(()=>routeAfterLogin(user), 500);
   }catch(err){
@@ -731,6 +737,7 @@ $("register-form").addEventListener("submit", async e=>{
   }
 });
 
+/* ================= تسجيل الدخول ================= */
 $("login-form").addEventListener("submit", async e=>{
   e.preventDefault();
   const email=$("login-email").value.trim().toLowerCase();
@@ -741,12 +748,10 @@ $("login-form").addEventListener("submit", async e=>{
     if(!user) return toast("لا يوجد حساب بهذا البريد","error");
     if(user.password !== password) return toast("كلمة المرور غير صحيحة","error");
 
-    State.user = user;
-    State.isGuest = false;
+    State.user = user; State.isGuest = false;
     localStorage.setItem("sa9_user_email", email);
     localStorage.removeItem("sa9_guest");
     await addLog("تسجيل دخول", email);
-
     toast("تم تسجيل الدخول ✅","success");
     setTimeout(()=>routeAfterLogin(user), 400);
   }catch(err){
@@ -757,23 +762,20 @@ $("login-form").addEventListener("submit", async e=>{
 
 function routeAfterLogin(user){
   if(user.email === OWNER_EMAIL){
-    showScreen("admin");
-    renderAdmin();
+    showScreen("admin"); renderAdmin();
   } else {
-    showScreen("shop");
-    renderShop();
+    showScreen("shop"); renderShop();
   }
 }
 
 $("admin-logout").onclick = ()=>{
-  State.user = null;
-  State.isGuest = false;
+  State.user = null; State.isGuest = false;
   localStorage.removeItem("sa9_user_email");
   localStorage.removeItem("sa9_guest");
-  showScreen("auth");
-  showAuthView("login-view");
+  showScreen("auth"); showAuthView("login-view");
 };
 
+/* ================= واجهة المتجر ================= */
 function renderShop(){
   const user = State.user;
   const guest = !user;
@@ -788,8 +790,7 @@ function renderShop(){
     $("guest-login-btn").onclick = ()=>{
       State.isGuest = false;
       localStorage.removeItem("sa9_guest");
-      showScreen("auth");
-      showAuthView("login-view");
+      showScreen("auth"); showAuthView("login-view");
     };
   } else {
     $("shop-user").textContent = user.name;
@@ -802,8 +803,7 @@ function renderShop(){
     $("shop-logout").onclick = ()=>{
       State.user = null;
       localStorage.removeItem("sa9_user_email");
-      showScreen("auth");
-      showAuthView("login-view");
+      showScreen("auth"); showAuthView("login-view");
     };
   }
 
@@ -834,57 +834,45 @@ function renderShop(){
 
 window.buyProduct = async function(id){
   const user = State.user;
-
   if(!user){
     toast("سجّل حساب أو ادخل كعضو عشان تشتري 👤","error");
     setTimeout(()=>{ showScreen("auth"); showAuthView("login-view"); }, 1200);
     return;
   }
-
   const product = State.products.find(p=>p.id===id);
   if(!product || (product.quantity||0)<=0 || product.outOfStock) return;
-
-  if((user.balance||0) < product.price){
-    return toast("الرصيد غير كافٍ — أضف رصيداً أولاً","error");
-  }
+  if((user.balance||0) < product.price) return toast("الرصيد غير كافٍ","error");
 
   try{
     const newBalance = (user.balance||0) - product.price;
-    await updateUserDoc(user.id, { balance: newBalance });
+    await updateUserDoc(user.id, { balance:newBalance });
     user.balance = newBalance;
 
     const newQty = (product.quantity||0) - 1;
-    const productUpdate = { quantity: newQty, outOfStock: newQty<=0 };
-
+    const productUpdate = { quantity:newQty, outOfStock:newQty<=0 };
     let deliveredCode = null;
     if(product.delivery==="auto" && product.codes && product.codes.length){
       deliveredCode = product.codes[0];
       productUpdate.codes = product.codes.slice(1);
     }
-
     await db.collection("products").doc(id).update(productUpdate);
 
     await db.collection("orders").add({
-      userEmail: user.email,
-      userName: user.name,
-      productId: product.id,
-      productName: product.name,
-      price: product.price,
-      delivery: product.delivery,
+      userEmail:user.email, userName:user.name,
+      productId:product.id, productName:product.name,
+      price:product.price, delivery:product.delivery,
       status: deliveredCode ? "delivered" : "pending",
-      code: deliveredCode,
-      createdAt: Date.now()
+      code: deliveredCode, createdAt: Date.now()
     });
 
     await addLog("شراء", `${product.name} بواسطة ${user.email}`);
-
     renderShop();
 
     if(deliveredCode){
       $("code-display").textContent = deliveredCode;
       $("code-modal").classList.add("show");
     } else {
-      toast("تم الشراء — سيتم التوصيل يدوياً من الإدارة","success");
+      toast("تم الشراء — سيتم التوصيل يدوياً","success");
     }
   }catch(err){
     console.error(err);
@@ -897,22 +885,20 @@ $("balance-close").onclick = ()=> $("balance-modal").classList.remove("show");
 
 $("balance-confirm").onclick = async ()=>{
   if(!State.user){
-    toast("سجّل حساب أولاً لإضافة رصيد","error");
+    toast("سجّل حساب أولاً","error");
     $("balance-modal").classList.remove("show");
-    showScreen("auth");
-    showAuthView("login-view");
+    showScreen("auth"); showAuthView("login-view");
     return;
   }
-
   const amount=Number($("balance-amount").value);
   if(!amount || amount<1) return toast("الحد الأدنى 1 LTC","error");
-
   await addLog("طلب إضافة رصيد", `${amount} ${CURRENCY} — ${State.user.email}`);
   toast(`أرسل ${amount} ${CURRENCY} إلى ${TG_HANDLE} في التلقرام`,"success");
   $("balance-amount").value="";
   $("balance-modal").classList.remove("show");
 };
 
+/* ================= لوحة الأدمن ================= */
 function renderAdmin(){
   if(!State.user || State.user.email !== OWNER_EMAIL){ showScreen("auth"); return; }
   renderAdminProducts();
@@ -933,12 +919,10 @@ document.querySelectorAll(".tab").forEach(tab=>{
 function renderAdminProducts(){
   const products = State.products;
   const tbody = $("admin-products-table").querySelector("tbody");
-
   if(!products.length){
     tbody.innerHTML = `<tr><td colspan="7" class="empty">لا توجد منتجات</td></tr>`;
     return;
   }
-
   tbody.innerHTML = products.map(p=>`
     <tr>
       <td>${p.image?`<img src="${p.image}" style="width:54px;height:54px;object-fit:cover;border-radius:10px;" />`:"📦"}</td>
@@ -961,9 +945,9 @@ function renderAdminProducts(){
 window.toggleStock = async function(id){
   const p = State.products.find(x=>x.id===id);
   if(!p) return;
-  await db.collection("products").doc(id).update({ outOfStock: !p.outOfStock });
-  await addLog("تحديث مخزون", `${p.name} → ${!p.outOfStock?"نفذت":"متوفر"}`);
-  toast("تم تحديث حالة المنتج","success");
+  await db.collection("products").doc(id).update({ outOfStock:!p.outOfStock });
+  await addLog("تحديث مخزون", `${p.name}`);
+  toast("تم التحديث","success");
 };
 
 window.deleteProduct = async function(id){
@@ -972,7 +956,7 @@ window.deleteProduct = async function(id){
   if(!confirm(`تأكيد حذف "${p.name}"؟`)) return;
   await db.collection("products").doc(id).delete();
   await addLog("حذف منتج", p.name);
-  toast("تم حذف المنتج","success");
+  toast("تم الحذف","success");
 };
 
 let uploadedImageData = "";
@@ -980,14 +964,14 @@ $("upload-box").onclick = ()=> $("p-image-file").click();
 $("p-image-file").addEventListener("change", e=>{
   const file = e.target.files[0];
   if(!file) return;
-  if(file.size > 2*1024*1024){ toast("الصورة كبيرة جداً (الحد 2MB)","error"); return; }
+  if(file.size > 2*1024*1024){ toast("الصورة كبيرة (الحد 2MB)","error"); return; }
   const reader = new FileReader();
   reader.onload = ev=>{
     uploadedImageData = ev.target.result;
     const preview = $("p-image-preview");
     preview.src = uploadedImageData;
     preview.style.display = "block";
-    $("upload-box").textContent = "✅ تم رفع الصورة — اضغط للتغيير";
+    $("upload-box").textContent = "✅ تم رفع الصورة";
   };
   reader.readAsDataURL(file);
 });
@@ -1002,17 +986,16 @@ $("add-product-btn").onclick = async ()=>{
 
   if(!name) return toast("اكتب اسم المنتج","error");
   if(!price || price<=0) return toast("اكتب سعراً صحيحاً","error");
-  if(delivery==="auto" && !codes.length) return toast("أضف كوداً واحداً على الأقل","error");
+  if(delivery==="auto" && !codes.length) return toast("أضف كوداً واحداً","error");
 
   try{
     await db.collection("products").add({
       name, price,
-      image: uploadedImageData,
-      quantity: quantity||0,
-      delivery,
-      codes,
-      outOfStock: (quantity||0)<=0,
-      createdAt: Date.now()
+      image:uploadedImageData,
+      quantity:quantity||0,
+      delivery, codes,
+      outOfStock:(quantity||0)<=0,
+      createdAt:Date.now()
     });
     await addLog("إضافة منتج", name);
 
@@ -1036,21 +1019,16 @@ $("add-product-btn").onclick = async ()=>{
 $("add-balance-btn").onclick = async ()=>{
   const email = $("b-email").value.trim().toLowerCase();
   const amount = Number($("b-amount").value);
-
   if(!email) return toast("اكتب إيميل العميل","error");
-  if(!amount || amount<1) return toast("المبلغ يجب أن يكون 1 فأكثر","error");
+  if(!amount || amount<1) return toast("المبلغ 1 فأكثر","error");
 
   try{
     const user = await findUserByEmail(email);
     if(!user) return toast("لا يوجد عميل بهذا الإيميل","error");
-
     const newBalance = (user.balance||0) + amount;
-    await updateUserDoc(user.id, { balance: newBalance });
+    await updateUserDoc(user.id, { balance:newBalance });
     await addLog("إضافة رصيد", `+${amount} ${CURRENCY} إلى ${email}`);
-
-    $("b-email").value="";
-    $("b-amount").value="";
-
+    $("b-email").value=""; $("b-amount").value="";
     toast(`تمت إضافة ${amount} ${CURRENCY} لـ ${user.name} ✅`,"success");
   }catch(err){
     console.error(err);
@@ -1061,42 +1039,28 @@ $("add-balance-btn").onclick = async ()=>{
 async function renderAdminOrders(){
   const tbody = $("admin-orders-table").querySelector("tbody");
   try{
-    const snap = await db.collection("orders").orderBy("createdAt","desc").limit(100).get();
+    const snap = await withTimeout(db.collection("orders").orderBy("createdAt","desc").limit(100).get(), 4000, "جلب الطلبات");
     const orders = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    if(!orders.length){
-      tbody.innerHTML = `<tr><td colspan="6" class="empty">لا توجد طلبات</td></tr>`;
-      return;
-    }
+    if(!orders.length){ tbody.innerHTML = `<tr><td colspan="6" class="empty">لا توجد طلبات</td></tr>`; return; }
     tbody.innerHTML = orders.map(o=>`
       <tr>
         <td>${o.userName}<br><small>${o.userEmail}</small></td>
         <td>${o.productName}</td>
         <td>${o.price} ${CURRENCY}</td>
-        <td><span class="badge ${o.delivery==="auto"?"badge-auto":"badge-manual"}">
-          ${o.delivery==="auto"?"تلقائي":"يدوي"}</span></td>
-        <td>
-          <span class="badge ${o.status==="pending"?"badge-pending":"badge-done"}">
-            ${o.status==="pending"?"قيد الانتظار":"تم التسليم"}
-          </span>
-        </td>
+        <td><span class="badge ${o.delivery==="auto"?"badge-auto":"badge-manual"}">${o.delivery==="auto"?"تلقائي":"يدوي"}</span></td>
+        <td><span class="badge ${o.status==="pending"?"badge-pending":"badge-done"}">${o.status==="pending"?"قيد الانتظار":"تم التسليم"}</span></td>
         <td>${new Date(o.createdAt).toLocaleString("ar-SA")}</td>
       </tr>
     `).join("");
-  }catch(e){
-    console.error(e);
-    tbody.innerHTML = `<tr><td colspan="6" class="empty">تعذر جلب الطلبات</td></tr>`;
-  }
+  }catch(e){ console.error(e); tbody.innerHTML = `<tr><td colspan="6" class="empty">تعذر جلب الطلبات</td></tr>`; }
 }
 
 async function renderAdminLogs(){
   const tbody = $("admin-logs-table").querySelector("tbody");
   try{
-    const snap = await db.collection("logs").orderBy("at","desc").limit(100).get();
+    const snap = await withTimeout(db.collection("logs").orderBy("at","desc").limit(100).get(), 4000, "جلب السجل");
     const logs = snap.docs.map(d=>({id:d.id, ...d.data()}));
-    if(!logs.length){
-      tbody.innerHTML = `<tr><td colspan="4" class="empty">لا يوجد سجل</td></tr>`;
-      return;
-    }
+    if(!logs.length){ tbody.innerHTML = `<tr><td colspan="4" class="empty">لا يوجد سجل</td></tr>`; return; }
     tbody.innerHTML = logs.map(l=>`
       <tr>
         <td>${l.action}</td>
@@ -1105,21 +1069,15 @@ async function renderAdminLogs(){
         <td>${new Date(l.at).toLocaleString("ar-SA")}</td>
       </tr>
     `).join("");
-  }catch(e){
-    console.error(e);
-    tbody.innerHTML = `<tr><td colspan="4" class="empty">تعذر جلب السجل</td></tr>`;
-  }
+  }catch(e){ console.error(e); tbody.innerHTML = `<tr><td colspan="4" class="empty">تعذر جلب السجل</td></tr>`; }
 }
 
 async function renderAdminCustomers(){
   const tbody = $("admin-customers-table").querySelector("tbody");
   try{
-    const snap = await db.collection("users").get();
+    const snap = await withTimeout(db.collection("users").get(), 4000, "جلب العملاء");
     const users = snap.docs.map(d=>({id:d.id, ...d.data()})).filter(u=>u.email!==OWNER_EMAIL);
-    if(!users.length){
-      tbody.innerHTML = `<tr><td colspan="4" class="empty">لا يوجد عملاء</td></tr>`;
-      return;
-    }
+    if(!users.length){ tbody.innerHTML = `<tr><td colspan="4" class="empty">لا يوجد عملاء</td></tr>`; return; }
     tbody.innerHTML = users.map(u=>`
       <tr>
         <td>${u.name}</td>
@@ -1128,21 +1086,30 @@ async function renderAdminCustomers(){
         <td>${u.role==="admin"?"أدمن":"عميل"}</td>
       </tr>
     `).join("");
-  }catch(e){
-    console.error(e);
-    tbody.innerHTML = `<tr><td colspan="4" class="empty">تعذر جلب العملاء</td></tr>`;
-  }
+  }catch(e){ console.error(e); tbody.innerHTML = `<tr><td colspan="4" class="empty">تعذر جلب العملاء</td></tr>`; }
 }
 
+/* ================= بدء التشغيل مع Timeout ================= */
 async function init(){
-  await ensureOwner();
-  await loadProducts();
+  $("loading-text").textContent = "جاري الاتصال بـ Firebase...";
+  $("loading-sub").textContent  = "قد يستغرق بضع ثوانٍ";
 
-  listenProducts(()=>{
-    if(!$("shop-screen").classList.contains("hidden")) renderShop();
-    if(!$("admin-screen").classList.contains("hidden")) renderAdminProducts();
-  });
+  // تحديث أثناء التحميل
+  setTimeout(()=>{ if(!$("loading-screen").classList.contains("hidden")) $("loading-sub").textContent = "Firebase يأخذ وقتاً أطول من المتوقع..."; }, 2000);
 
+  try{
+    await Promise.race([
+      (async ()=>{
+        await ensureOwner();
+        await loadProducts();
+      })(),
+      new Promise((_, rej)=> setTimeout(()=>rej(new Error("Timeout 4s")), 4500))
+    ]);
+  }catch(e){
+    console.warn("تعذر الاتصال بـ Firebase بالوقت المحدد — نكمل بدونها:", e);
+  }
+
+  // استرجاع الجلسة
   const savedEmail = localStorage.getItem("sa9_user_email");
   const isGuestSaved = localStorage.getItem("sa9_guest") === "1";
 
@@ -1152,20 +1119,28 @@ async function init(){
       State.user = user;
       routeAfterLogin(user);
     } else {
-      showScreen("auth");
-      showAuthView("login-view");
+      showScreen("auth"); showAuthView("login-view");
     }
   } else if(isGuestSaved){
     State.isGuest = true;
-    showScreen("shop");
-    renderShop();
+    showScreen("shop"); renderShop();
   } else {
-    showScreen("auth");
-    showAuthView("login-view");
+    showScreen("auth"); showAuthView("login-view");
   }
 
+  // مستمع مباشر
+  listenProducts(()=>{
+    if(!$("shop-screen").classList.contains("hidden")) renderShop();
+    if(!$("admin-screen").classList.contains("hidden")) renderAdminProducts();
+  });
+
+  // إخفاء شاشة التحميل أخيراً
   $("loading-screen").classList.add("hidden");
 }
+
+window.addEventListener("error", e=>{
+  console.error("Global error:", e.error || e.message);
+});
 
 init();
 </script>
